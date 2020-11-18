@@ -23,6 +23,8 @@ An hosted fully and completed service is available at [beer-workshop-dev.allabou
 
 If you have questions about the general setup, ensure you visit our **[allaboutapps/go-starter FAQ](https://github.com/allaboutapps/go-starter/wiki/FAQ)** first. Otherwise, feel free to raise an issue at [majodev/go-beer-punk-proxy/issues](https://github.com/majodev/go-beer-punk-proxy/issues).
 
+It's recommended to clone this wiki by issuing `git clone https://github.com/majodev/go-beer-punk-proxy.wiki.git`. Through that, you also get a copy of the `_walkthrough/**` directory, which holds all files used in the various next steps.
+
 ## 0. Checkout & Setup VSCode
 
 [go-starter: Quickstart](https://github.com/allaboutapps/go-starter#quickstart)
@@ -38,6 +40,7 @@ If you have questions about the general setup, ensure you visit our **[allabouta
 # ---
 
 # See https://github.com/allaboutapps/go-starter#quickstart
+# Let's setup a brand new go-starter project!
 git clone https://github.com/allaboutapps/go-starter.git go-beer-punk-proxy
 
 cd go-beer-punk-proxy
@@ -63,9 +66,9 @@ make all
 You may now attach to the devContainer through VSCode. See this guide: [FAQ: How does our VSCode setup work?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-our-vscode-setup-work)
 
 **Showcase**:
-* `./docker-helper.sh --up`, `make all`, `make`, `make test`, `make help`
-* `Dockerfile` and `docker-compose.yml`
-* VSCode debug support
+* `./docker-helper.sh --up`, **`make all`**, `make`, `make test`, **`make help`**
+* Inspect `Dockerfile` and `docker-compose.yml`
+* Check VSCode test and debug support
 * [FAQ: Why do we need to use Docker containers / VSCode devContainers for local development?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-do-we-need-to-use-docker-containers--vscode-devcontainers-for-local-development)
 * [FAQ: I don't understand the projects' directory layout!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-dont-understand-the-projects-directory-layout)
 * [FAQ: Your Makefile is massive, I don't understand.](https://github.com/allaboutapps/go-starter/wiki/FAQ#your-makefile-is-massive-i-dont-understand)
@@ -74,15 +77,17 @@ You may now attach to the devContainer through VSCode. See this guide: [FAQ: How
 
 > See our defined dev workflow at [FAQ: How does our dev workflow work? - 1. API specification (Swagger-first)](https://github.com/allaboutapps/go-starter/wiki/FAQ#1-api-specification-swagger-first) and the whole [FAQ: Swagger](https://github.com/allaboutapps/go-starter/wiki/FAQ#swagger) section.
 
+First, we are going to spec this new api through OpenAPI v2 / Swagger files.
+
 To speeden up a bit, the JSON response from [puckapi_v2](https://punkapi.com/documentation/v2) can be converted to jsonschema and then yaml (which is mostly compliant to OpenAPI/Swagger v2 data definitions) via [quicktype.io](https://quicktype.io/).
 
 **Showcase:**
-* Copy and inspect files from the following urls (or from `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
+* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
   * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what puckapi_v2 sends
   * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
 * `make swagger`, `make watch-swagger` (interactive changes), `make` (will yield that these routes are not implemented yets)
-* Inspect the auto-generated `/internal/types`
+* **Inspect the auto-generated `/internal/types`**
 * [Local swagger UI at localhost:8081](http://localhost:8081)
 
 
@@ -98,10 +103,10 @@ sql-migrate new create-beers
 ```
 
 **Showcase:**
-* Copy and inspect files from the following urls (or from `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
+* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
   * [`/migrations/20201105145136-create-beers.sql`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/migrations/20201105145136-create-beers.sql): a new database migration, adds the `beers` table
 * `make sql`, `make watch-sql` (interactive changes)
-* Inspect the auto-generated `/internal/models`
+* **Inspect the auto-generated `/internal/models`**
 * VSCode pgFormatter and make sql-* tooling
 * [FAQ: What's in your /migrations?](https://github.com/allaboutapps/go-starter/wiki/FAQ#whats-in-your-migrations)
 
@@ -113,13 +118,13 @@ sql-migrate new create-beers
 We will now (in a TDD driven manner) try to validate that the generated SQLBoiler models and go-swagger types work as expected.
 
 **Showcase:**
-* Copy and inspect files from the following urls (or from `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
+* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
   * [`/internal/data/beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/beers.go): [quicktype.io](https://quicktype.io/) generated (un-)marshaling of `/docs/beers.json`. we use that to ...
   * [`/internal/data/upsertable_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers.go): ... try to load our beers into our database `/models` ...
   * [`/internal/data/marshal_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers.go): ... and we will try to marshal database stored beers into the generated `/types`.
   * [`/internal/data/upsertable_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers_test.go) automated testing for above logic
   * [`/internal/data/marshal_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers_test.go) automated testing for above logic
-* `make`, `make test`
+* `make`, **`make test`**
 * VSCode test debugging
 * [FAQ: Why should I use this?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-should-i-use-this)
 
@@ -169,15 +174,15 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 
 **Showcase:**
 * New OAuth2 protected route group and autoload beers to test-dbs (see above)
-* Copy and inspect files from the following urls (or from `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
+* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
   * [`/internal/api/handlers/beers/get_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beers.go) GET /api/v1/beers implementation
   * [`/internal/api/handlers/beers/get_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer.go) GET /api/v1/beers/{id} implementation
   * [`/internal/api/handlers/beers/get_random_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer.go) GET /api/v1/beers/random implementation
   * [`/internal/api/handlers/beers/get_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beers_test.go) GET /api/v1/beers integration testing
   * [`/internal/api/handlers/beers/get_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer_test.go) GET /api/v1/beers/{id} integration testing
   * [`/internal/api/handlers/beers/get_random_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer_test.go) GET /api/v1/beers/random integration testing
-* `make`, `make go-generate`, `make test`
-* Investigate created snapshots, not implemented errors via `make info` are now away
+* **`make`**, `make go-generate`, **`make test`**
+* Investigate created snapshots, not implemented errors (previously via `make info`) are now away
 * [FAQ: Most tests use `WithTestServer`, whats that?](https://github.com/allaboutapps/go-starter/wiki/FAQ#most-tests-use-withtestserver-whats-that)
 * [FAQ: What are `.golden` files? What is snapshot testing?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-are-golden-files-what-is-snapshot-testing)
 * [FAQ: How does IntegreSQL assign test-databases? How does it know about changes to my migrations / fixtures?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-integresql-assign-test-databases-how-does-it-know-about-changes-to-my-migrations--fixtures)
