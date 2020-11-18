@@ -17,13 +17,13 @@ This is a (guided) walkthrough of a typical dev workflow with [allaboutapps/go-s
 We are going to reimplement the [Beer Puck API v2 🍺🍻](https://punkapi.com/documentation/v2) (and protect its routes with our default OAuth2 flow).
 
 ## Ressources
-The source-code of this project is available at [majodev/go-beer-punk-proxy](https://github.com/majodev/go-beer-punk-proxy), but we expect you to start from scratch with a brand new cloned/forked go-starter project and write/copy the references files in the upcoming sections yourself.
+The source-code of this project is available at [majodev/go-beer-punk-proxy](https://github.com/majodev/go-beer-punk-proxy). However, we expect you to start from scratch with a brand new cloned/forked go-starter project and write (or copy) the referenced files in the upcoming sections yourself.
 
-If you have questions about the general setup, ensure you visit our **[allaboutapps/go-starter FAQ](https://github.com/allaboutapps/go-starter/wiki/FAQ)** first. Otherwise, feel free to raise an issue at [majodev/go-beer-punk-proxy/issues](https://github.com/majodev/go-beer-punk-proxy/issues).
+If you have questions about the general setup, ensure you visit our **[allaboutapps/go-starter FAQ](https://github.com/allaboutapps/go-starter/wiki/FAQ)**. Otherwise, feel free to raise an issue at [majodev/go-beer-punk-proxy/issues](https://github.com/majodev/go-beer-punk-proxy/issues).
 
-It's recommended to clone this wiki by issuing `git clone https://github.com/majodev/go-beer-punk-proxy.wiki.git`. Through that, you also get a copy of the `_walkthrough/**` directory, which holds all files used in the various next steps.
+It's recommended to clone this wiki by issuing `git clone https://github.com/majodev/go-beer-punk-proxy.wiki.git`. Through that, you also get a copy of the `_walkthrough/**` directory which holds all files used in the next sections.
 
-An hosted service is available at [beer-workshop-dev.allaboutapps.at](https://beer-workshop-dev.allaboutapps.at/documentation/) for you to try out.
+Additionally the completed service is available at [beer-workshop-dev.allaboutapps.at](https://beer-workshop-dev.allaboutapps.at/documentation/) for you to play around with.
 
 ## 0. Checkout & Setup VSCode
 
