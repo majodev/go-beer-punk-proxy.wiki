@@ -65,6 +65,8 @@ make all
 
 You may now attach to the devContainer through VSCode. See this guide: [FAQ: How does our VSCode setup work?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-our-vscode-setup-work)
 
+[![vscode](https://public.allaboutapps.at/go-beer-punk-proxy/vscode.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode.png)
+
 **Showcase**:
 * `./docker-helper.sh --up`, **`make all`**, `make`, `make test`, **`make help`**
 * Inspect `Dockerfile` and `docker-compose.yml`
@@ -72,12 +74,18 @@ You may now attach to the devContainer through VSCode. See this guide: [FAQ: How
 * [FAQ: Why do we need to use Docker containers / VSCode devContainers for local development?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-do-we-need-to-use-docker-containers--vscode-devcontainers-for-local-development)
 * [FAQ: I don't understand the projects' directory layout!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-dont-understand-the-projects-directory-layout)
 * [FAQ: Your Makefile is massive, I don't understand.](https://github.com/allaboutapps/go-starter/wiki/FAQ#your-makefile-is-massive-i-dont-understand)
+* **Completion criteria**: 
+  * `make all` works in your Docker container (which you are attached to).
+  * VSCode is attached to your Docker container.
+  * Code Completion (go tools are installed) and executing a test through VSCode works
 
 ## 1. API Spec
 
 > See our defined dev workflow at [FAQ: How does our dev workflow work? - 1. API specification (Swagger-first)](https://github.com/allaboutapps/go-starter/wiki/FAQ#1-api-specification-swagger-first) and the whole [FAQ: Swagger](https://github.com/allaboutapps/go-starter/wiki/FAQ#swagger) section.
 
 First, we are going to spec this new api through OpenAPI v2 / Swagger files.
+
+[![swagger](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)
 
 To speeden up a bit, the JSON response from [puckapi_v2](https://punkapi.com/documentation/v2) can be converted to jsonschema and then yaml (which is mostly compliant to OpenAPI/Swagger v2 data definitions) via [quicktype.io](https://quicktype.io/).
 
@@ -88,14 +96,18 @@ To speeden up a bit, the JSON response from [puckapi_v2](https://punkapi.com/doc
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
 * `make swagger`, `make watch-swagger` (interactive changes), `make` (will yield that these routes are not implemented yets)
 * **Inspect the auto-generated `/internal/types`**
-* [Local swagger UI at localhost:8081](http://localhost:8081)
-
+* **Completion criteria**: Head to your [local swagger UI at localhost:8081](http://localhost:8081) and check if all 3 routes are available there:
+  * GET /api/v1/beers
+  * GET /api/v1/beers/{id}
+  * GET /api/v1/beers/random
 
 ## 2. ERM Spec
 
 > See our defined dev workflow at [FAQ: How does our dev workflow work? - 2. ERM specification and migrations (SQL-first)](https://github.com/allaboutapps/go-starter/wiki/FAQ#2-erm-specification-and-migrations-sql-first)
 
-We will need a place for the beers in our database.
+We will need a place for the beers in our database, thus we are going to add a `beers` table through a migration.
+
+[![schema](https://public.allaboutapps.at/go-beer-punk-proxy/schema.png)](https://public.allaboutapps.at/go-beer-punk-proxy/schema.png)
 
 ```bash
 sql-migrate new create-beers
@@ -109,6 +121,9 @@ sql-migrate new create-beers
 * **Inspect the auto-generated `/internal/models`**
 * VSCode pgFormatter and make sql-* tooling
 * [FAQ: What's in your /migrations?](https://github.com/allaboutapps/go-starter/wiki/FAQ#whats-in-your-migrations)
+* **Completion criteria**: 
+  * Ensure `make` and `make test` execute successfully.
+  * You may try `psql spec` and `SELECT * FROM beers;` to see if the model got actually applied (there will be 0 rows).
 
 
 ## 3. Types and models
@@ -116,6 +131,8 @@ sql-migrate new create-beers
 > See our defined dev workflow at [FAQ: How does our dev workflow work? - 3. Types and models](https://github.com/allaboutapps/go-starter/wiki/FAQ#3-types-and-models)
 
 We will now (in a TDD driven manner) try to validate that the generated SQLBoiler models and go-swagger types work as expected.
+
+
 
 **Showcase:**
 * Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
@@ -125,15 +142,27 @@ We will now (in a TDD driven manner) try to validate that the generated SQLBoile
   * [`/internal/data/upsertable_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers_test.go) automated testing for above logic
   * [`/internal/data/marshal_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers_test.go) automated testing for above logic
 * `make`, **`make test`**
+* Inspect code and ensure all tests execute as expected.
 * VSCode test debugging
 * [FAQ: Why should I use this?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-should-i-use-this)
-
+* **Completion criteria**: 
+  * Ensure `make` and `make test` work (with the new test files)
+  * Execute a **single** one of the above tests via VSCode (go test runs automatically in `-v` verbose mode there) and copy the integresql database name that got used.
+    * e.g. the test logs: `upsertable_beers_test.go:18: WithTestDatabase: "integresql_test_7f74ebb2bc5c148cc943fb12e6fc4685_643"`
+    * `psql integresql_test_7f74ebb2bc5c148cc943fb12e6fc4685_643`
+    * `SELECT id, name FROM beers ORDER BY id;` should show you all the beers your upserted in your test.
 
 ## 4. Implement handlers / TDD
 
 > See our defined dev workflow at [FAQ: How does our dev workflow work? - 4. Implement handlers / TDD](https://github.com/allaboutapps/go-starter/wiki/FAQ#4-implement-handlers--tdd)
 
 Finally, we will implement and test the actual beer handlers we have specced and use the models/types we have generated and already tested.
+
+For this we will:
+* add a new route group to our server and apply the (O)Auth middleware for it
+* make beers available in all integration tests that utilize the db
+* implement the handlers
+* test the handlers
 
 You need to make the following changes to some `*.go` files:
 
@@ -186,6 +215,9 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 * [FAQ: Most tests use `WithTestServer`, whats that?](https://github.com/allaboutapps/go-starter/wiki/FAQ#most-tests-use-withtestserver-whats-that)
 * [FAQ: What are `.golden` files? What is snapshot testing?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-are-golden-files-what-is-snapshot-testing)
 * [FAQ: How does IntegreSQL assign test-databases? How does it know about changes to my migrations / fixtures?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-integresql-assign-test-databases-how-does-it-know-about-changes-to-my-migrations--fixtures)
+* **Completion criteria**: 
+  * Ensure `make` and `make test` work (with the new test files)
+  * `Toogle code coverage` in VSCode via the command line palette within `internal/api/handlers/beers` to see if we still need to increase the test coverage.
 
 ## 5. Running/debugging the compiled binary locally
 
@@ -228,8 +260,11 @@ app server --migrate --seed
 * Locally debug a call (from Swagger-UI)
 * [FAQ: How can I authenticate my user though Swagger-UI?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui)
 * [FAQ: Why are you using separate spec, integresql_* and development PostgreSQL databases while developing locally?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-are-you-using-separate-spec-integresql_-and-development-postgresql-databases-while-developing-locally)
-* Try out forgot password via locally hosted mailhog on http://localhost:8025/ by locally starting the server via `SERVER_MAILER_TRANSPORTER=SMTP app server`
-
+* **Completion criteria**: 
+  * Ensure `app server --migrate --seed` works. Try out `app --help` for other options.
+  * Try to successfully get beers through the [local swagger UI at localhost:8081](http://localhost:8081).
+  * Try out forgot password via locally hosted mailhog on http://localhost:8025/ by locally starting the server via `SERVER_MAILER_TRANSPORTER=SMTP app server`.
+  * Take a look into the `development` database by issuing `psql` and `SELECT id, name FROM beers ORDER BY id;`.
 
 ## 6. Going Live / Ops (docs only)
 
@@ -258,6 +293,7 @@ stern --since 1h --namespace a3cloud-system --output raw ingress-external 2>/dev
 * Netdata: https://netdata-prod.a3cloud.at/#/?autoRefresh=1&searchText=beer&selectedHostIds=gke-a3cluster-development-2020-09-dbb2d92b-w6sz_gke-a3cluster-development-2020-09-dbb2d92b-ldp9
 * Goaccess: https://goaccess-prod.a3cloud.at/allaboutapps-beer-workshop-dev.html
 * Trivi: https://github.com/aquasecurity/trivy
+* gosec: https://github.com/securego/gosec (run by our linters suite https://github.com/golangci/golangci-lint)
 * Dependabot: https://github.com/allaboutapps/go-starter/pulls?q=is%3Apr+is%3Aclosed+dependabot
 * pprof: [FAQ: I need to (remotely) pprof my running service!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-remotely-pprof-my-running-service)
 * distroless (secure minimal Docker base images)
