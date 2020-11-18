@@ -132,7 +132,7 @@ sql-migrate new create-beers
 
 We will now (in a TDD driven manner) try to validate that the generated SQLBoiler models and go-swagger types work as expected.
 
-
+[![vscode_debug_test](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_debug_test.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_debug_test.png)
 
 **Showcase:**
 * Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
@@ -201,6 +201,8 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 }
 ```
 
+[![vscode_handlers_test](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_handlers_test.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_handlers_test.png)
+
 **Showcase:**
 * New OAuth2 protected route group and autoload beers to test-dbs (see above)
 * Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
@@ -254,6 +256,10 @@ Then to the following to start the server via the compile `app` binary and autom
 make
 app server --migrate --seed 
 ```
+
+[![vscode_running](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_running.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_running.png)
+
+[![swagger_exe](https://public.allaboutapps.at/go-beer-punk-proxy/swagger_exe.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger_exe.png)
 
 **Showcase:**
 * Seed beers for live database through binary (see above)
