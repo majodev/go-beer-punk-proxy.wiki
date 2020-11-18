@@ -87,14 +87,13 @@ First, we are going to spec this new api through OpenAPI v2 / Swagger files.
 
 [![swagger](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)
 
-To speeden up a bit, the JSON response from [puckapi_v2](https://punkapi.com/documentation/v2) can be converted to jsonschema and then yaml (which is mostly compliant to OpenAPI/Swagger v2 data definitions) via [quicktype.io](https://quicktype.io/).
-
 **Showcase:**
 * Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
   * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what puckapi_v2 sends
   * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
 * `make swagger`, `make watch-swagger` (interactive changes), `make` (will yield that these routes are not implemented yets)
+* Try to make errors in your definitions or path files and see how `make swagger` behaves
 * **Inspect the auto-generated `/internal/types`**
 * **Completion criteria**: Head to your [local swagger UI at localhost:8081](http://localhost:8081) and check if all 3 routes are available there:
   * GET /api/v1/beers
@@ -119,7 +118,7 @@ sql-migrate new create-beers
   * [`/migrations/20201105145136-create-beers.sql`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/migrations/20201105145136-create-beers.sql): a new database migration, adds the `beers` table
 * `make sql`, `make watch-sql` (interactive changes)
 * **Inspect the auto-generated `/internal/models`**
-* VSCode pgFormatter and make sql-* tooling
+* Toy around with VSCode pgFormatter (try to format your `migration.sql` file badly) and try to make errors to see how `make sql` behaves (checkout or the sql-* make targets (`make help | grep sql`))
 * [FAQ: What's in your /migrations?](https://github.com/allaboutapps/go-starter/wiki/FAQ#whats-in-your-migrations)
 * **Completion criteria**: 
   * Ensure `make` and `make test` execute successfully.
