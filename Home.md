@@ -1,1 +1,261 @@
-Welcome to the go-beer-punk-proxy wiki!
+# Walkthrough: go-beer-punk-proxy 
+
+- [Walkthrough: go-beer-punk-proxy](#walkthrough-go-beer-punk-proxy)
+  - [Our goal](#our-goal)
+  - [Ressources](#ressources)
+  - [0. Checkout & Setup VSCode](#0-checkout--setup-vscode)
+  - [1. API Spec](#1-api-spec)
+  - [2. ERM Spec](#2-erm-spec)
+  - [3. Types and models](#3-types-and-models)
+  - [4. Implement handlers / TDD](#4-implement-handlers--tdd)
+  - [5. Running/debugging the compiled binary locally](#5-runningdebugging-the-compiled-binary-locally)
+  - [6. Going Live / Ops (docs only)](#6-going-live--ops-docs-only)
+
+This is a (guided) walkthrough of a typical dev workflow with [allaboutapps/go-starter](https://github.com/allaboutapps/go-starter).
+
+## Our goal
+We are going to reimplement the [Beer Puck API v2 🍺🍻](https://punkapi.com/documentation/v2) (and protect these routes it with our default OAuth2 flow).
+
+## Ressources
+The completed source-code of this project is available at [majodev/go-beer-punk-proxy](https://github.com/majodev/go-beer-punk-proxy) (but we expect you to start from scratch and write/copy it up yourself).
+
+An hosted fully and completed service is available at [beer-workshop-dev.allaboutapps.at](https://beer-workshop-dev.allaboutapps.at/documentation/).
+
+If you have questions about the general setup, ensure you visit our **[allaboutapps/go-starter FAQ](https://github.com/allaboutapps/go-starter/wiki/FAQ)** first. Otherwise, feel free to raise an issue at [majodev/go-beer-punk-proxy/issues](https://github.com/majodev/go-beer-punk-proxy/issues).
+
+## 0. Checkout & Setup VSCode
+
+[go-starter: Quickstart](https://github.com/allaboutapps/go-starter#quickstart)
+
+> Running on Windows? WSL2 setup done? No, then head to [FAQ: WSL2 (Windows only)](https://github.com/allaboutapps/go-starter/wiki/FAQ#wsl2-windows-only).
+
+```bash
+# Windows WSL 2 specific:
+# ensure you are at ~ (not in /mnt/c) in your WSL2 environment
+# ensure git is installed and your config is also set in the WSL2 environment
+# apt-get install git
+
+# ---
+
+# See https://github.com/allaboutapps/go-starter#quickstart
+git clone https://github.com/allaboutapps/go-starter.git go-beer-punk-proxy
+
+cd go-beer-punk-proxy
+
+# Throw away the original remote, feel free to also add your GitHub remote then
+git remote -v
+git remote rm origin
+
+code . # (however, please don't attach to your devcontainer yet however - it's easier to see any Docker related errors directly in your terminal)
+
+./docker-helper.sh --up
+
+# You are now attached to the container in an interactive shell (exit via CMD+D).
+
+# It will be easier if we all use the **same** modulename, but you may customize it of course (you will need to slightly adapt some go import paths when copying over our files)
+make set-module-name
+# github.com/majodev/go-beer-punk-proxy
+
+# Fully initialize the project, build it, test it.
+make all
+```
+
+You may now attach to the devContainer through VSCode. See this guide: [FAQ: How does our VSCode setup work?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-our-vscode-setup-work)
+
+**Showcase**:
+* `./docker-helper.sh --up`, `make all`, `make`, `make test`, `make help`
+* `Dockerfile` and `docker-compose.yml`
+* VSCode debug support
+* [FAQ: Why do we need to use Docker containers / VSCode devContainers for local development?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-do-we-need-to-use-docker-containers--vscode-devcontainers-for-local-development)
+* [FAQ: I don't understand the projects' directory layout!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-dont-understand-the-projects-directory-layout)
+* [FAQ: Your Makefile is massive, I don't understand.](https://github.com/allaboutapps/go-starter/wiki/FAQ#your-makefile-is-massive-i-dont-understand)
+
+## 1. API Spec
+
+> See our defined dev workflow at [FAQ: How does our dev workflow work? - 1. API specification (Swagger-first)](https://github.com/allaboutapps/go-starter/wiki/FAQ#1-api-specification-swagger-first) and the whole [FAQ: Swagger](https://github.com/allaboutapps/go-starter/wiki/FAQ#swagger) section.
+
+To speeden up a bit, the JSON response from [puckapi_v2](https://punkapi.com/documentation/v2) can be converted to jsonschema and then yaml (which is mostly compliant to OpenAPI/Swagger v2 data definitions) via [quicktype.io](https://quicktype.io/).
+
+**Showcase:**
+* Copy and inspect files from the following urls (or from `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
+  * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what puckapi_v2 sends
+  * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
+  * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
+* `make swagger`, `make watch-swagger` (interactive changes), `make` (will yield that these routes are not implemented yets)
+* Inspect the auto-generated `/internal/types`
+* [Local swagger UI at localhost:8081](http://localhost:8081)
+
+
+## 2. ERM Spec
+
+> See our defined dev workflow at [FAQ: How does our dev workflow work? - 2. ERM specification and migrations (SQL-first)](https://github.com/allaboutapps/go-starter/wiki/FAQ#2-erm-specification-and-migrations-sql-first)
+
+We will need a place for the beers in our database.
+
+```bash
+sql-migrate new create-beers
+# Created migration migrations/20201105145136-create-beers.sql
+```
+
+**Showcase:**
+* Copy and inspect files from the following urls (or from `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
+  * [`/migrations/20201105145136-create-beers.sql`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/migrations/20201105145136-create-beers.sql): a new database migration, adds the `beers` table
+* `make sql`, `make watch-sql` (interactive changes)
+* Inspect the auto-generated `/internal/models`
+* VSCode pgFormatter and make sql-* tooling
+* [FAQ: What's in your /migrations?](https://github.com/allaboutapps/go-starter/wiki/FAQ#whats-in-your-migrations)
+
+
+## 3. Types and models
+
+> See our defined dev workflow at [FAQ: How does our dev workflow work? - 3. Types and models](https://github.com/allaboutapps/go-starter/wiki/FAQ#3-types-and-models)
+
+We will now (in a TDD driven manner) try to validate that the generated SQLBoiler models and go-swagger types work as expected.
+
+**Showcase:**
+* Copy and inspect files from the following urls (or from `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
+  * [`/internal/data/beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/beers.go): [quicktype.io](https://quicktype.io/) generated (un-)marshaling of `/docs/beers.json`. we use that to ...
+  * [`/internal/data/upsertable_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers.go): ... try to load our beers into our database `/models` ...
+  * [`/internal/data/marshal_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers.go): ... and we will try to marshal database stored beers into the generated `/types`.
+  * [`/internal/data/upsertable_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers_test.go) automated testing for above logic
+  * [`/internal/data/marshal_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers_test.go) automated testing for above logic
+* `make`, `make test`
+* VSCode test debugging
+* [FAQ: Why should I use this?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-should-i-use-this)
+
+
+## 4. Implement handlers / TDD
+
+> See our defined dev workflow at [FAQ: How does our dev workflow work? - 4. Implement handlers / TDD](https://github.com/allaboutapps/go-starter/wiki/FAQ#4-implement-handlers--tdd)
+
+Finally, we will implement and test the actual beer handlers we have specced and use the models/types we have generated and already tested.
+
+You need to make the following changes to some `*.go` files:
+
+```go
+// File: internal/api/server.go
+type Router struct {
+	// [...]
+	APIV1Beers *echo.Group
+}
+
+// File: internal/api/router/router.go
+	// [...]
+	// Your other endpoints, typically secured by bearer auth, available at /api/v1/**
+	APIV1Beers: s.Echo.Group("/api/v1/beers", middleware.Auth(s)),
+	// [...]
+
+// File: internal/test/test_database.go
+func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
+	// [...]
+	beers, err := data.GetUpsertableBeerModels()
+
+	if err != nil {
+		return err
+	}
+
+	for _, beer := range beers {
+		if err := beer.Insert(ctx, tx, boil.Infer()); err != nil {
+			if err := tx.Rollback(); err != nil {
+				return err
+			}
+
+			return err
+		}
+	}
+	// [...]
+}
+```
+
+**Showcase:**
+* New OAuth2 protected route group and autoload beers to test-dbs (see above)
+* Copy and inspect files from the following urls (or from `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
+  * [`/internal/api/handlers/beers/get_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beers.go) GET /api/v1/beers implementation
+  * [`/internal/api/handlers/beers/get_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer.go) GET /api/v1/beers/{id} implementation
+  * [`/internal/api/handlers/beers/get_random_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer.go) GET /api/v1/beers/random implementation
+  * [`/internal/api/handlers/beers/get_beers_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beers_test.go) GET /api/v1/beers integration testing
+  * [`/internal/api/handlers/beers/get_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer_test.go) GET /api/v1/beers/{id} integration testing
+  * [`/internal/api/handlers/beers/get_random_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer_test.go) GET /api/v1/beers/random integration testing
+* `make`, `make go-generate`, `make test`
+* Investigate created snapshots, not implemented errors via `make info` are now away
+* [FAQ: Most tests use `WithTestServer`, whats that?](https://github.com/allaboutapps/go-starter/wiki/FAQ#most-tests-use-withtestserver-whats-that)
+* [FAQ: What are `.golden` files? What is snapshot testing?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-are-golden-files-what-is-snapshot-testing)
+* [FAQ: How does IntegreSQL assign test-databases? How does it know about changes to my migrations / fixtures?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-integresql-assign-test-databases-how-does-it-know-about-changes-to-my-migrations--fixtures)
+
+## 5. Running/debugging the compiled binary locally
+
+We now have tested our new endpoints. The only thing that's missing currently is a way to seed our actual production database directly from the compile binary.
+
+You need to make the following chainge to a single `*.go` file:
+
+```go
+// File: cmd/db_seed.go
+func applyFixtures() error {
+	// [...]
+	beers, err := data.GetUpsertableBeerModels()
+
+	if err != nil {
+		return err
+	}
+
+	for _, beer := range beers {
+		if err := beer.Upsert(ctx, tx, true, nil, boil.Infer(), boil.Infer()); err != nil {
+			if err := tx.Rollback(); err != nil {
+				return err
+			}
+
+			return err
+		}
+	}
+	// [...]
+}
+```
+
+
+Then to the following to start the server via the compile `app` binary and automatically migrate up the `development` database and seed all fixtures.
+```bash
+make
+app server --migrate --seed 
+```
+
+**Showcase:**
+* Seed beers for live database through binary (see above)
+* Locally debug a call (from Swagger-UI)
+* [FAQ: How can I authenticate my user though Swagger-UI?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui)
+* [FAQ: Why are you using separate spec, integresql_* and development PostgreSQL databases while developing locally?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-are-you-using-separate-spec-integresql_-and-development-postgresql-databases-while-developing-locally)
+* Try out forgot password via locally hosted mailhog on http://localhost:8025/ by locally starting the server via `SERVER_MAILER_TRANSPORTER=SMTP app server`
+
+
+## 6. Going Live / Ops (docs only)
+
+This is typically a guided tour into our CI at all about apps and Kubernetes architecture, so I'm afraid, we can't provide anything further here.
+
+See:
+* [FAQ: How can I docker build and docker run the final image?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-docker-build-and-docker-run-the-final-image)
+* [FAQ: I need to deploy this on top of Kubernetes!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-deploy-this-on-top-of-kubernetes)
+* [FAQ: What does your deployment flow look like?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-does-your-deployment-flow-look-like)
+* [FAQ: What about those Dockerfile development -> builder -> app build stages?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-about-those-dockerfile-development---builder---app-build-stages)
+
+
+**Logs (all about apps only)**:
+```bash
+# take a look at the logs (allaboutapps only)...
+kubens allaboutapps-beer-workshop-dev
+stern app
+
+# and the traffic...
+stern --since 1h --namespace a3cloud-system --output raw ingress-external 2>/dev/null | grep -i "allaboutapps-beer-workshop-dev" --line-buffered | LANG='en_US.UTF-8' goaccess --time-format "%T" --date-format "%d/%b/%Y" --log-format '%h - [%^] - %^ [%d:%t %^] "%r" %s %b "%R" "%u" %^ %T [%v] %^ %^ %^ %^ %^' --no-query-string --anonymize-ip --hour-spec=min -
+```
+
+**Showcase (mostly all about apps internal):**
+* CI: https://drone-prod.a3cloud.at/AW/go-beer-workshop-service
+* Health-Endpoint vs. Uptime-robot
+* Netdata: https://netdata-prod.a3cloud.at/#/?autoRefresh=1&searchText=beer&selectedHostIds=gke-a3cluster-development-2020-09-dbb2d92b-w6sz_gke-a3cluster-development-2020-09-dbb2d92b-ldp9
+* Goaccess: https://goaccess-prod.a3cloud.at/allaboutapps-beer-workshop-dev.html
+* Trivi: https://github.com/aquasecurity/trivy
+* Dependabot: https://github.com/allaboutapps/go-starter/pulls?q=is%3Apr+is%3Aclosed+dependabot
+* pprof: [FAQ: I need to (remotely) pprof my running service!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-remotely-pprof-my-running-service)
+* distroless (secure minimal Docker base images)
+  * [FAQ: What about those Dockerfile development -> builder -> app build stages?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-about-those-dockerfile-development---builder---app-build-stages)
+  * [FAQ: Should I use distroless/base or debian:buster-slim in the Dockerfile app stage?](https://github.com/allaboutapps/go-starter/wiki/FAQ#should-i-use-distrolessbase-or-debianbuster-slim-in-the-dockerfile-app-stage)
+* (Intro Kubernetes project setup at all about apps)
