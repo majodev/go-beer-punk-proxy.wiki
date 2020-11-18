@@ -118,7 +118,7 @@ sql-migrate new create-beers
   * [`/migrations/20201105145136-create-beers.sql`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/migrations/20201105145136-create-beers.sql): a new database migration, adds the `beers` table
 * `make sql`, `make watch-sql` (interactive changes)
 * **Inspect the auto-generated `/internal/models`**
-* Toy around with VSCode pgFormatter (try to format your `migration.sql` file badly) and try to make errors to see how `make sql` behaves (checkout or the sql-* make targets (`make help | grep sql`))
+* Toy around with VSCode pgFormatter (try to format your `migration.sql` file badly) and try to make errors to see how `make sql` behaves (checkout our sql related make targets (`make help | grep sql`))
 * [FAQ: What's in your /migrations?](https://github.com/allaboutapps/go-starter/wiki/FAQ#whats-in-your-migrations)
 * **Completion criteria**: 
   * Ensure `make` and `make test` execute successfully.
