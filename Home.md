@@ -159,7 +159,7 @@ Finally, we will implement and test the actual beer handlers we have specced and
 
 For this we will:
 * add a new route group to our server and apply the (O)Auth middleware for it
-* make beers available in all integration tests that utilize the db
+* make beers available in all integration tests that utilize test DBs by configuring our [IntegreSQL](https://github.com/allaboutapps/integresql) template database creation mechanism.
 * implement the handlers
 * test the handlers
 
@@ -212,19 +212,21 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
   * [`/internal/api/handlers/beers/get_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer_test.go) GET /api/v1/beers/{id} integration testing
   * [`/internal/api/handlers/beers/get_random_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer_test.go) GET /api/v1/beers/random integration testing
 * **`make`**, `make go-generate`, **`make test`**
-* Investigate created snapshots, not implemented errors (previously via `make info`) are now away
 * [FAQ: Most tests use `WithTestServer`, whats that?](https://github.com/allaboutapps/go-starter/wiki/FAQ#most-tests-use-withtestserver-whats-that)
 * [FAQ: What are `.golden` files? What is snapshot testing?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-are-golden-files-what-is-snapshot-testing)
 * [FAQ: How does IntegreSQL assign test-databases? How does it know about changes to my migrations / fixtures?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-integresql-assign-test-databases-how-does-it-know-about-changes-to-my-migrations--fixtures)
 * **Completion criteria**: 
   * Ensure `make` and `make test` work (with the new test files)
-  * `Toogle code coverage` in VSCode via the command line palette within `internal/api/handlers/beers` to see if we still need to increase the test coverage.
+  * Debug the new tests to see how our integration testing ([*blackbox testing*](https://github.com/allaboutapps/go-starter/wiki/FAQ#blackbox-testing)) of our endpoints actually works.
+  * Ensure not implemented errors (previously via `make info`) are now away
+  * Investigate the created snapshots (`.golden` files)
+  * `Toogle code coverage` in VSCode via the command line palette within `internal/api/handlers/beers` package to see if we still need to increase the test coverage there.
 
 ## 5. Running/debugging the compiled binary locally
 
-We now have tested our new endpoints. The only thing that's missing currently is a way to seed our actual production database directly from the compile binary.
+We now have tested our new endpoints. The only thing that's missing currently is a way to seed (upsert) the beers into our actual `development` database from the compiled `app` binary. This binary is actually going to be the entrypoint of the final `Dockerfile` (stage `app`)).
 
-You need to make the following chainge to a single `*.go` file:
+You need to do the following change to a single `*.go` file:
 
 ```go
 // File: cmd/db_seed.go
@@ -250,10 +252,11 @@ func applyFixtures() error {
 ```
 
 
-Then to the following to start the server via the compile `app` binary and automatically migrate up the `development` database and seed all fixtures.
+Do the following to start the server via the compiled `app` binary and automatically migrate up the `development` database and seed all fixtures.
 ```bash
-make
-app server --migrate --seed 
+make # compile up
+app --help
+app server --migrate --seed # or "app db migrate && app db seed && app server"
 ```
 
 [![vscode_running](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_running.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_running.png)
@@ -261,19 +264,20 @@ app server --migrate --seed
 [![swagger_exe](https://public.allaboutapps.at/go-beer-punk-proxy/swagger_exe.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger_exe.png)
 
 **Showcase:**
-* Seed beers for live database through binary (see above)
+* Seed beers for `development` database through our `app` binary (see above)
 * Locally debug a call (from Swagger-UI)
 * [FAQ: How can I authenticate my user though Swagger-UI?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui)
 * [FAQ: Why are you using separate spec, integresql_* and development PostgreSQL databases while developing locally?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-are-you-using-separate-spec-integresql_-and-development-postgresql-databases-while-developing-locally)
+* [FAQ: Should I use sql-migrate up or app db migrate or app server --migrate?](https://github.com/allaboutapps/go-starter/wiki/FAQ#should-i-use-sql-migrate-up-or-app-db-migrate-or-app-server---migrate)
 * **Completion criteria**: 
   * Ensure `app server --migrate --seed` works. Try out `app --help` for other options.
-  * Try to successfully get beers through the [local swagger UI at localhost:8081](http://localhost:8081).
+  * Try to successfully get beers, a single beer, a random beer through the [local swagger UI at localhost:8081](http://localhost:8081).
   * Try out forgot password via locally hosted mailhog on http://localhost:8025/ by locally starting the server via `SERVER_MAILER_TRANSPORTER=SMTP app server`.
   * Take a look into the `development` database by issuing `psql` and `SELECT id, name FROM beers ORDER BY id;`.
 
 ## 6. Going Live / Ops (docs only)
 
-This is typically a guided tour into our CI at all about apps and Kubernetes architecture, so I'm afraid, we can't provide anything further here.
+This is typically a guided tour into our CI and Kubernetes architecture at all about apps, so I'm afraid, we can provide some docs here.
 
 See:
 * [FAQ: How can I docker build and docker run the final image?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-docker-build-and-docker-run-the-final-image)
@@ -281,27 +285,22 @@ See:
 * [FAQ: What does your deployment flow look like?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-does-your-deployment-flow-look-like)
 * [FAQ: What about those Dockerfile development -> builder -> app build stages?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-about-those-dockerfile-development---builder---app-build-stages)
 
-
-**Logs (all about apps only)**:
-```bash
-# take a look at the logs (allaboutapps only)...
-kubens allaboutapps-beer-workshop-dev
-stern app
-
-# and the traffic...
-stern --since 1h --namespace a3cloud-system --output raw ingress-external 2>/dev/null | grep -i "allaboutapps-beer-workshop-dev" --line-buffered | LANG='en_US.UTF-8' goaccess --time-format "%T" --date-format "%d/%b/%Y" --log-format '%h - [%^] - %^ [%d:%t %^] "%r" %s %b "%R" "%u" %^ %T [%v] %^ %^ %^ %^ %^' --no-query-string --anonymize-ip --hour-spec=min -
-```
-
 **Showcase (mostly all about apps internal):**
-* CI: https://drone-prod.a3cloud.at/AW/go-beer-workshop-service
-* Health-Endpoint vs. Uptime-robot
-* Netdata: https://netdata-prod.a3cloud.at/#/?autoRefresh=1&searchText=beer&selectedHostIds=gke-a3cluster-development-2020-09-dbb2d92b-w6sz_gke-a3cluster-development-2020-09-dbb2d92b-ldp9
-* Goaccess: https://goaccess-prod.a3cloud.at/allaboutapps-beer-workshop-dev.html
-* Trivi: https://github.com/aquasecurity/trivy
-* gosec: https://github.com/securego/gosec (run by our linters suite https://github.com/golangci/golangci-lint)
-* Dependabot: https://github.com/allaboutapps/go-starter/pulls?q=is%3Apr+is%3Aclosed+dependabot
-* pprof: [FAQ: I need to (remotely) pprof my running service!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-remotely-pprof-my-running-service)
-* distroless (secure minimal Docker base images)
+* CI: [Drone](https://www.drone.io/) vs. [GitHub Actions](https://github.com/features/actions)
+* health endpoint (probes) vs. [uptimerobot](https://uptimerobot.com/) vs. k8s liveness-, readiness-, startup-checks (`/-/healthy`, `/-/ready`)
+* [netdata](https://github.com/netdata/netdata)
+* [pghero](https://github.com/ankane/pghero)
+* [GoAccess](https://goaccess.io/)
+* [trivi](https://github.com/aquasecurity/trivy)
+* [gosec](https://github.com/securego/gosec) (run by our linters suite https://github.com/golangci/golangci-lint)
+* [dependabot](https://github.com/allaboutapps/go-starter/pulls?q=is%3Apr+is%3Aclosed+dependabot)
+* [FAQ: I need to (remotely) pprof my running service!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-remotely-pprof-my-running-service)
+* [distroless](https://github.com/GoogleContainerTools/distroless) (secure minimal Docker base images)
   * [FAQ: What about those Dockerfile development -> builder -> app build stages?](https://github.com/allaboutapps/go-starter/wiki/FAQ#what-about-those-dockerfile-development---builder---app-build-stages)
   * [FAQ: Should I use distroless/base or debian:buster-slim in the Dockerfile app stage?](https://github.com/allaboutapps/go-starter/wiki/FAQ#should-i-use-distrolessbase-or-debianbuster-slim-in-the-dockerfile-app-stage)
-* (Intro Kubernetes project setup at all about apps)
+* Intro [Kubernetes](https://kubernetes.io/docs/home/) at all about apps
+  * Logs ([`stern`](https://github.com/wercker/stern) on k8s)
+  * general maintenace perspective via https://codeberg.org/hjacobs/kube-ops-view
+  * several fancy graphical dashboards are available (e.g. [octant](https://github.com/vmware-tanzu/octant), [k9s](https://github.com/derailed/k9s)), however mostly `kubectl` based flows directly in the terminal are preferred by our engineers.
+  * Infrastructure as code walkthrough
+ 
