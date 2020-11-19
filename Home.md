@@ -265,14 +265,19 @@ app server --migrate --seed # or "app db migrate && app db seed && app server"
 
 **Showcase:**
 * Seed beers for `development` database through our `app` binary (see above)
-* Locally debug a call (from Swagger-UI)
 * [FAQ: How can I authenticate my user though Swagger-UI?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui)
 * [FAQ: Why are you using separate spec, integresql_* and development PostgreSQL databases while developing locally?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-are-you-using-separate-spec-integresql_-and-development-postgresql-databases-while-developing-locally)
 * [FAQ: Should I use sql-migrate up or app db migrate or app server --migrate?](https://github.com/allaboutapps/go-starter/wiki/FAQ#should-i-use-sql-migrate-up-or-app-db-migrate-or-app-server---migrate)
 * **Completion criteria**: 
   * Ensure `app server --migrate --seed` works. Try out `app --help` for other options.
-  * Try to successfully get beers, a single beer, a random beer through the [local swagger UI at localhost:8081](http://localhost:8081).
-  * Try out forgot password via locally hosted mailhog on http://localhost:8025/ by locally starting the server via `SERVER_MAILER_TRANSPORTER=SMTP app server`.
+  * You will need to [authenticate a user](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui) through the Swagger UI, use the following endpoints:
+    * `POST /api/v1/auth/register`, Payload: `{"password": "pass", "username": "user@example.com"}`
+    * `POST /api/v1/auth/login`, Payload: `{"password": "pass", "username": "user@example.com"}`
+    * Then copy/paste the `Bearer` token into your Swagger UI Authorize Dialog (see [FAQ](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui))
+    * *Note*: the default go-starter project does not enforce any password requirements yet, that's up to you.
+  * Try to successfully get beers 🍻, a single beer 🍺, a random beer 🍺 through the [local swagger UI at localhost:8081](http://localhost:8081) (requires your app server to be running).
+  * Locally debug a call triggered from Swagger-UI by running the service via VSCode
+  * Try out `POST /api/v1/auth/forgot-password` via your locally hosted [mailhog](https://github.com/mailhog/MailHog) on http://localhost:8025/ by locally starting the `app` server via `SERVER_MAILER_TRANSPORTER=SMTP app server` (no emails are actually sent).
   * Take a look into the `development` database by issuing `psql` and `SELECT id, name FROM beers ORDER BY id;`.
 
 ## 6. Going Live / Ops (docs only)
