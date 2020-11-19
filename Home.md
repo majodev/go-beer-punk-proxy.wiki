@@ -93,7 +93,7 @@ First, we are going to spec this new api through OpenAPI v2 / Swagger files.
   * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
 * `make swagger`, `make watch-swagger` (interactive changes), `make` (will yield that these routes are not implemented yets)
-* Try to make errors in your definitions or path files and see how `make swagger` behaves
+* Try to add errors into your definitions or path files and see how `make swagger` behaves
 * **Inspect the auto-generated `/internal/types`**
 * **Completion criteria**: Head to your [local swagger UI at localhost:8081](http://localhost:8081) and check if all 3 routes are available there:
   * GET /api/v1/beers
@@ -155,7 +155,7 @@ We will now (in a TDD driven manner) try to validate that the generated SQLBoile
 
 > See our defined dev workflow at [FAQ: How does our dev workflow work? - 4. Implement handlers / TDD](https://github.com/allaboutapps/go-starter/wiki/FAQ#4-implement-handlers--tdd)
 
-Finally, we will implement and test the actual beer handlers we have specced and use the models/types we have generated and already tested.
+We will implement and test the actual beer handlers we have specced and use the models/types we have generated and already tested.
 
 For this we will:
 * add a new route group to our server and apply the (O)Auth middleware for it
@@ -167,18 +167,35 @@ You need to make the following changes to some `*.go` files:
 
 ```go
 // File: internal/api/server.go
+// https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/server.go
 type Router struct {
 	// [...]
-	APIV1Beers *echo.Group
+    APIV1Beers *echo.Group
+    // [...]
 }
+// [...]
 
 // File: internal/api/router/router.go
+// https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/router/router.go
 	// [...]
 	// Your other endpoints, typically secured by bearer auth, available at /api/v1/**
 	APIV1Beers: s.Echo.Group("/api/v1/beers", middleware.Auth(s)),
 	// [...]
 
 // File: internal/test/test_database.go
+// https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/test/test_database.go
+	// [...]
+	// we will compute a db template hash over the following dirs/files
+	// [...]
+	beersJSONFile = filepath.Join(pUtil.GetProjectRootDir(), "/docs/beers.json")
+	// [...]
+
+func initTestDatabaseHash(t *testing.T) {
+	// [...]
+	h, err := util.GetTemplateHash(migDir, fixFile, selfFile, beersJSONFile)
+	// [...]
+}
+// [...]
 func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 	// [...]
 	beers, err := data.GetUpsertableBeerModels()
@@ -198,6 +215,7 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 	}
 	// [...]
 }
+// [...]
 ```
 
 [![vscode_handlers_test](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_handlers_test.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_handlers_test.png)
@@ -224,12 +242,15 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 
 ## 5. Running/debugging the compiled binary locally
 
-We now have tested our new endpoints. The only thing that's missing currently is a way to seed (upsert) the beers into our actual `development` database from the compiled `app` binary. This binary is actually going to be the entrypoint of the final `Dockerfile` (stage `app`)).
+We now have tested our new endpoints, let's run our server!
+
+The only thing that's still missing currently is a way to seed (upsert) the beers into our actual `development` database from the compiled `app` binary. This binary is going to be the entrypoint of the final [`Dockerfile` (stage `app`)](https://github.com/majodev/go-beer-punk-proxy/blob/dev/Dockerfile#L227)).
 
 You need to do the following change to a single `*.go` file:
 
 ```go
 // File: cmd/db_seed.go
+// https://github.com/majodev/go-beer-punk-proxy/blob/dev/cmd/db_seed.go
 func applyFixtures() error {
 	// [...]
 	beers, err := data.GetUpsertableBeerModels()
@@ -264,12 +285,12 @@ app server --migrate --seed # or "app db migrate && app db seed && app server"
 [![swagger_exe](https://public.allaboutapps.at/go-beer-punk-proxy/swagger_exe.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger_exe.png)
 
 **Showcase:**
-* Seed beers for `development` database through our `app` binary (see above)
+* Migrate and seed beers into our `development` database through our `app` binary (see above)
 * [FAQ: How can I authenticate my user though Swagger-UI?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui)
 * [FAQ: Why are you using separate spec, integresql_* and development PostgreSQL databases while developing locally?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-are-you-using-separate-spec-integresql_-and-development-postgresql-databases-while-developing-locally)
 * [FAQ: Should I use sql-migrate up or app db migrate or app server --migrate?](https://github.com/allaboutapps/go-starter/wiki/FAQ#should-i-use-sql-migrate-up-or-app-db-migrate-or-app-server---migrate)
 * **Completion criteria**: 
-  * Ensure `app server --migrate --seed` works. Try out `app --help` for other options.
+  * Ensure **`app server --migrate --seed`** works. Try out `app --help` for other options.
   * You will need to [authenticate a user](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui) through the Swagger UI, use the following endpoints:
     * `POST /api/v1/auth/register`, Payload: `{"password": "pass", "username": "user@example.com"}`
     * `POST /api/v1/auth/login`, Payload: `{"password": "pass", "username": "user@example.com"}`
