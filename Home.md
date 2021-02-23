@@ -9,7 +9,8 @@
   - [3. Types and models](#3-types-and-models)
   - [4. Implement handlers / TDD](#4-implement-handlers--tdd)
   - [5. Running/debugging the compiled binary locally](#5-runningdebugging-the-compiled-binary-locally)
-  - [6. Going Live / Ops (docs only)](#6-going-live--ops-docs-only)
+  - [6. (Optional) Posting beers on a admin route](#6-optional-posting-beers-on-a-admin-route)
+  - [7. Going Live / Ops (docs only)](#7-going-live--ops-docs-only)
 
 This is a (guided) walkthrough of a typical dev workflow with [allaboutapps/go-starter](https://github.com/allaboutapps/go-starter).
 
@@ -21,7 +22,7 @@ The source-code of this project is available at [majodev/go-beer-punk-proxy](htt
 
 If you have questions about the general setup, ensure you visit our **[allaboutapps/go-starter FAQ](https://github.com/allaboutapps/go-starter/wiki/FAQ)**. Otherwise, feel free to raise an issue at [majodev/go-beer-punk-proxy/issues](https://github.com/majodev/go-beer-punk-proxy/issues).
 
-It's recommended to clone this wiki by issuing `git clone https://github.com/majodev/go-beer-punk-proxy.wiki.git`. Through that, you also get a copy of the `_walkthrough/**` directory which holds all files used in the next sections.
+It's recommended to clone this wiki (*yes, separately, it does not come with the main repo!*) by issuing `git clone https://github.com/majodev/go-beer-punk-proxy.wiki.git`. Through that, you also get a copy of the `_walkthrough/**` directory which holds all files used in the next sections.
 
 Additionally the completed service is available at [beer-workshop-dev.allaboutapps.at](https://beer-workshop-dev.allaboutapps.at/documentation/) for you to play around with.
 
@@ -88,7 +89,7 @@ First, we are going to spec this new api through OpenAPI v2 / Swagger files.
 [![swagger](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)
 
 **Showcase:**
-* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
+* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
   * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what puckapi_v2 sends
   * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
@@ -114,7 +115,7 @@ sql-migrate new create-beers
 ```
 
 **Showcase:**
-* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
+* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
   * [`/migrations/20201105145136-create-beers.sql`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/migrations/20201105145136-create-beers.sql): a new database migration, adds the `beers` table
 * `make sql`, `make watch-sql` (interactive changes)
 * **Inspect the auto-generated `/internal/models`**
@@ -134,7 +135,7 @@ We will now (in a TDD driven manner) try to validate that the generated SQLBoile
 [![vscode_debug_test](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_debug_test.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_debug_test.png)
 
 **Showcase:**
-* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
+* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
   * [`/internal/data/beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/beers.go): [quicktype.io](https://quicktype.io/) generated (un-)marshaling of `/docs/beers.json`. we use that to ...
   * [`/internal/data/upsertable_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers.go): ... try to load our beers into our database `/models` ...
   * [`/internal/data/marshal_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers.go): ... and we will try to marshal database stored beers into the generated `/types`.
@@ -213,6 +214,14 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 			return err
 		}
 	}
+
+	// Typically we do not use serial ids (auto-incrementing), resetting the sequence after bulk-importing is neccessary
+	// https://stackoverflow.com/questions/4448340/postgresql-duplicate-key-violates-unique-constraint/21639138
+	_, err = tx.ExecContext(ctx, `SELECT setval('beers_id_seq', (SELECT MAX(id) FROM beers)+1);`)
+
+	if err != nil {
+		return err
+	}
 	// [...]
 }
 // [...]
@@ -222,7 +231,7 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 
 **Showcase:**
 * New OAuth2 protected route group and autoload beers to test-dbs (see above)
-* Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
+* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
   * [`/internal/api/handlers/beers/get_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beers.go) GET /api/v1/beers implementation
   * [`/internal/api/handlers/beers/get_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer.go) GET /api/v1/beers/{id} implementation
   * [`/internal/api/handlers/beers/get_random_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer.go) GET /api/v1/beers/random implementation
@@ -268,10 +277,18 @@ func applyFixtures() error {
 			return err
 		}
 	}
+
+	// Typically we do not use serial ids (auto-incrementing), resetting the sequence after bulk-importing is neccessary
+	// https://stackoverflow.com/questions/4448340/postgresql-duplicate-key-violates-unique-constraint/21639138
+	_, err = tx.ExecContext(ctx, `SELECT setval('beers_id_seq', (SELECT MAX(id) FROM beers)+1);`)
+
+	if err != nil {
+		return err
+	}
+
 	// [...]
 }
 ```
-
 
 Do the following to start the server via the compiled `app` binary and automatically migrate up the `development` database and seed all fixtures.
 ```bash
@@ -301,9 +318,66 @@ app server --migrate --seed # or "app db migrate && app db seed && app server"
   * Try out `POST /api/v1/auth/forgot-password` via your locally hosted [mailhog](https://github.com/mailhog/MailHog) on http://localhost:8025/ by locally starting the `app` server via `SERVER_MAILER_TRANSPORTER=SMTP app server` (no emails are actually sent).
   * Take a look into the `development` database by issuing `psql` and `SELECT id, name FROM beers ORDER BY id;`.
 
-## 6. Going Live / Ops (docs only)
+## 6. (Optional) Posting beers on a admin route
 
-This is typically a guided tour into our CI and Kubernetes architecture at all about apps, so I'm afraid, we can provide some docs here.
+Let's allow to `POST` to `/api/v1/admin/beers` to add new beers into our database. We only want to allow that for an administration user (management key auth) and will thus bypass our typical OAuth flow...
+
+```go
+// File: internal/api/server.go
+type Router struct {
+	// [...]
+	APIV1Admin *echo.Group
+	// [...]
+}
+
+// File: internal/api/router/router.go
+APIV1Admin: s.Echo.Group("/api/v1/admin", echoMiddleware.KeyAuthWithConfig(echoMiddleware.KeyAuthConfig{
+			KeyLookup: "query:mgmt-secret",
+			Validator: func(key string, c echo.Context) (bool, error) {
+				return key == s.Config.Management.Secret, nil
+			},
+		})),
+
+
+// File: internal/test/helper_request.go
+// Optional for testing basePayload overwrites only
+
+// Deep copies GenericPayload (map[string]interface{})
+// Supports nested GenericPayload and []GenericPayload
+// Based on ideas from https://stackoverflow.com/questions/23057785/how-to-copy-a-map
+func (g GenericPayload) Copy() GenericPayload {
+	cp := make(GenericPayload)
+	for k, v := range g {
+		if vm, ok := v.(GenericPayload); ok {
+			cp[k] = vm.Copy()
+		} else if vm, ok := v.([]GenericPayload); ok {
+			slice := make([]GenericPayload, 0, len(vm))
+			for _, vv := range vm {
+				slice = append(slice, vv.Copy())
+			}
+			cp[k] = slice
+		} else {
+			// Note that we expect this to be a copyable primitive type
+			cp[k] = v
+		}
+	}
+	return cp
+}
+```
+
+**Showcase:**
+* Implement the `POST /api/v1/admin/beers` endpoint, so we can actually add something to the database from a REST endpoint.
+* Try to play with testing this endpoint (basePayload / copy payload), inspect the database isolation mechanics while running these tests.
+* Try to use the SwaggerUI to post new beers
+* Reinspect the created snapshots
+* **Completion criteria**: 
+  * Ensure `make` and `make test` work (with the new test files)
+  * Investigate the created snapshots (`.golden` files)
+  * `Toogle code coverage` in VSCode via the command line palette within `internal/api/handlers/admin` package to see if we still need to increase the test coverage there.
+
+## 7. Going Live / Ops (docs only)
+
+This is typically a guided tour into our CI and Kubernetes architecture at all about apps, so I'm afraid, we can only provide some docs here.
 
 See:
 * [FAQ: How can I docker build and docker run the final image?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-docker-build-and-docker-run-the-final-image)
