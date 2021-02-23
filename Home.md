@@ -306,6 +306,7 @@ app server --migrate --seed # or "app db migrate && app db seed && app server"
 * [FAQ: How can I authenticate my user though Swagger-UI?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui)
 * [FAQ: Why are you using separate spec, integresql_* and development PostgreSQL databases while developing locally?](https://github.com/allaboutapps/go-starter/wiki/FAQ#why-are-you-using-separate-spec-integresql_-and-development-postgresql-databases-while-developing-locally)
 * [FAQ: Should I use sql-migrate up or app db migrate or app server --migrate?](https://github.com/allaboutapps/go-starter/wiki/FAQ#should-i-use-sql-migrate-up-or-app-db-migrate-or-app-server---migrate)
+* [FAQ: I need to deploy this on top of docker-compose!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-deploy-this-on-top-of-docker-compose)
 * **Completion criteria**: 
   * Ensure **`app server --migrate --seed`** works. Try out `app --help` for other options.
   * You will need to [authenticate a user](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-can-i-authenticate-my-user-though-swagger-ui) through the Swagger UI, use the following endpoints:
@@ -317,6 +318,7 @@ app server --migrate --seed # or "app db migrate && app db seed && app server"
   * Locally debug a call triggered from Swagger-UI by running the service via VSCode
   * Try out `POST /api/v1/auth/forgot-password` via your locally hosted [mailhog](https://github.com/mailhog/MailHog) on http://localhost:8025/ by locally starting the `app` server via `SERVER_MAILER_TRANSPORTER=SMTP app server` (no emails are actually sent).
   * Take a look into the `development` database by issuing `psql` and `SELECT id, name FROM beers ORDER BY id;`.
+  * Try to get the whole service running in a production like docker-compose environment *locally*. See [FAQ: I need to deploy this on top of docker-compose!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-deploy-this-on-top-of-docker-compose).
 
 ## 6. Posting beers from an admin route
 
