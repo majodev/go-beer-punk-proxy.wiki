@@ -9,7 +9,7 @@
   - [3. Types and models](#3-types-and-models)
   - [4. Implement handlers / TDD](#4-implement-handlers--tdd)
   - [5. Running/debugging the compiled binary locally](#5-runningdebugging-the-compiled-binary-locally)
-  - [6. (Optional) Posting beers on a admin route](#6-optional-posting-beers-on-a-admin-route)
+  - [6. Posting beers from an admin route](#6-posting-beers-from-an-admin-route)
   - [7. Going Live / Ops (docs only)](#7-going-live--ops-docs-only)
 
 This is a (guided) walkthrough of a typical dev workflow with [allaboutapps/go-starter](https://github.com/allaboutapps/go-starter).
@@ -89,7 +89,7 @@ First, we are going to spec this new api through OpenAPI v2 / Swagger files.
 [![swagger](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)](https://public.allaboutapps.at/go-beer-punk-proxy/swagger.png)
 
 **Showcase:**
-* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
+* Type (or copy/paste if you are lazy) from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
   * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what puckapi_v2 sends
   * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
@@ -115,7 +115,7 @@ sql-migrate new create-beers
 ```
 
 **Showcase:**
-* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
+* Type (or copy/paste if you are lazy) from the following urls (or from this wiki's `/_walkthrough/02_erm_spec/**`) to the respective spot in your project:
   * [`/migrations/20201105145136-create-beers.sql`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/migrations/20201105145136-create-beers.sql): a new database migration, adds the `beers` table
 * `make sql`, `make watch-sql` (interactive changes)
 * **Inspect the auto-generated `/internal/models`**
@@ -135,7 +135,7 @@ We will now (in a TDD driven manner) try to validate that the generated SQLBoile
 [![vscode_debug_test](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_debug_test.png)](https://public.allaboutapps.at/go-beer-punk-proxy/vscode_debug_test.png)
 
 **Showcase:**
-* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
+* Type (or copy/paste if you are lazy) from the following urls (or from this wiki's `/_walkthrough/03_types_and_models/**`) to the respective spot in your project:
   * [`/internal/data/beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/beers.go): [quicktype.io](https://quicktype.io/) generated (un-)marshaling of `/docs/beers.json`. we use that to ...
   * [`/internal/data/upsertable_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/upsertable_beers.go): ... try to load our beers into our database `/models` ...
   * [`/internal/data/marshal_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/data/marshal_beers.go): ... and we will try to marshal database stored beers into the generated `/types`.
@@ -231,7 +231,7 @@ func insertFixtures(ctx context.Context, t *testing.T, db *sql.DB) error {
 
 **Showcase:**
 * New OAuth2 protected route group and autoload beers to test-dbs (see above)
-* Type/Copy and inspect files from the following urls (or from this wiki's `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
+* Type (or copy/paste if you are lazy) from the following urls (or from this wiki's `/_walkthrough/04_implement_handlers_tdd/**`) to the respective spot in your project:
   * [`/internal/api/handlers/beers/get_beers.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beers.go) GET /api/v1/beers implementation
   * [`/internal/api/handlers/beers/get_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_beer.go) GET /api/v1/beers/{id} implementation
   * [`/internal/api/handlers/beers/get_random_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/beers/get_random_beer.go) GET /api/v1/beers/random implementation
@@ -318,7 +318,7 @@ app server --migrate --seed # or "app db migrate && app db seed && app server"
   * Try out `POST /api/v1/auth/forgot-password` via your locally hosted [mailhog](https://github.com/mailhog/MailHog) on http://localhost:8025/ by locally starting the `app` server via `SERVER_MAILER_TRANSPORTER=SMTP app server` (no emails are actually sent).
   * Take a look into the `development` database by issuing `psql` and `SELECT id, name FROM beers ORDER BY id;`.
 
-## 6. (Optional) Posting beers on a admin route
+## 6. Posting beers from an admin route
 
 Let's allow to `POST` to `/api/v1/admin/beers` to add new beers into our database. We only want to allow that for an administration user (management key auth) and will thus bypass our typical OAuth flow...
 
@@ -367,6 +367,11 @@ func (g GenericPayload) Copy() GenericPayload {
 
 **Showcase:**
 * Implement the `POST /api/v1/admin/beers` endpoint, so we can actually add something to the database from a REST endpoint.
+* Type (or copy/paste if you are lazy) from the following urls (or from this wiki's `/_walkthrough/06_posting_beers_as_admin/**`) to the respective spot in your project. These are the most important ones:
+  * [`/api/definitions/admin.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/admin.yml) Data spec for posting beers
+  * [`/api/paths/admin.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/admin.yml) Path spec for posting beers
+  * [`/internal/api/handlers/admin/post_beer.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/admin/post_beer.go) Post beers implementation
+  * [`/internal/api/handlers/admin/post_beer_test.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/admin/post_beer_test.go) Post beers testing
 * Try to play with testing this endpoint (basePayload / copy payload), inspect the database isolation mechanics while running these tests.
 * Try to use the SwaggerUI to post new beers
 * Reinspect the created snapshots
@@ -374,6 +379,9 @@ func (g GenericPayload) Copy() GenericPayload {
   * Ensure `make` and `make test` work (with the new test files)
   * Investigate the created snapshots (`.golden` files)
   * `Toogle code coverage` in VSCode via the command line palette within `internal/api/handlers/admin` package to see if we still need to increase the test coverage there.
+  * Also inspect and try out other endpoints that use the management authentication:
+    * [`/internal/api/handlers/common/get_healthy.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_healthy.go) GET /-/healthy
+    * [`/internal/api/handlers/common/get_ready.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_ready.go) GET /-/healthy
 
 ## 7. Going Live / Ops (docs only)
 
