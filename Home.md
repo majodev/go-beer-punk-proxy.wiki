@@ -15,7 +15,7 @@
 This is a (guided) walkthrough of a typical dev workflow with [allaboutapps/go-starter](https://github.com/allaboutapps/go-starter).
 
 ## Our goal
-We are going to reimplement the [Beer Puck API v2 🍺🍻](https://punkapi.com/documentation/v2) (and protect its routes with our default OAuth2 flow).
+We are going to reimplement the [Beer PUNK API v2 🍺🍻](https://punkapi.com/documentation/v2) (and protect its routes with our default OAuth2 flow).
 
 ## Ressources
 The source-code of this project is available at [majodev/go-beer-punk-proxy](https://github.com/majodev/go-beer-punk-proxy). However, we expect you to start from scratch with a brand new cloned/forked go-starter project and write (or copy) the referenced files in the upcoming sections yourself.
@@ -90,7 +90,7 @@ First, we are going to spec this new api through OpenAPI v2 / Swagger files.
 
 **Showcase:**
 * Type (or copy/paste if you are lazy) from the following urls (or from this wiki's `/_walkthrough/01_api_spec/**`) to the respective spot in your project:
-  * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what puckapi_v2 sends
+  * [`/docs/beers.json`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/docs/beers.json): a dump of what punkapi_v2 sends
   * [`/api/definitions/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/definitions/beers.yml): OpenAPI v2 / swagger data spec, mostly generated from `beers.json` via [quicktype.io](https://quicktype.io/)
   * [`/api/paths/beers.yml`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/api/paths/beers.yml): OpenAPI v2 / Swagger path spec
 * `make swagger`, `make watch-swagger` (interactive changes), `make` (will yield that these routes are not implemented yets)
