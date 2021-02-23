@@ -381,7 +381,7 @@ func (g GenericPayload) Copy() GenericPayload {
   * `Toogle code coverage` in VSCode via the command line palette within `internal/api/handlers/admin` package to see if we still need to increase the test coverage there.
   * Also inspect and try out other endpoints that use the management authentication:
     * [`/internal/api/handlers/common/get_healthy.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_healthy.go) GET /-/healthy
-    * [`/internal/api/handlers/common/get_ready.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_ready.go) GET /-/healthy
+    * [`/internal/api/handlers/common/get_ready.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_ready.go) GET /-/ready
 
 ## 7. Going Live / Ops (docs only)
 
