@@ -1,16 +1,17 @@
 # Walkthrough: go-beer-punk-proxy 
 
 - [Walkthrough: go-beer-punk-proxy](#walkthrough-go-beer-punk-proxy)
-  - [Our goal](#our-goal)
-  - [Ressources](#ressources)
-  - [0. Checkout & Setup VSCode](#0-checkout--setup-vscode)
-  - [1. API Spec](#1-api-spec)
-  - [2. ERM Spec](#2-erm-spec)
-  - [3. Types and models](#3-types-and-models)
-  - [4. Implement handlers / TDD](#4-implement-handlers--tdd)
-  - [5. Running/debugging the compiled binary locally](#5-runningdebugging-the-compiled-binary-locally)
-  - [6. Posting beers from an admin route](#6-posting-beers-from-an-admin-route)
-  - [7. Going Live / Ops (docs only)](#7-going-live--ops-docs-only)
+	- [Our goal](#our-goal)
+	- [Ressources](#ressources)
+	- [0. Checkout & Setup VSCode](#0-checkout--setup-vscode)
+	- [1. API Spec](#1-api-spec)
+	- [2. ERM Spec](#2-erm-spec)
+	- [3. Types and models](#3-types-and-models)
+	- [4. Implement handlers / TDD](#4-implement-handlers--tdd)
+	- [5. Running/debugging the compiled binary locally](#5-runningdebugging-the-compiled-binary-locally)
+	- [6. Posting beers from an admin route](#6-posting-beers-from-an-admin-route)
+	- [7. Preemptive scheduling](#7-preemptive-scheduling)
+	- [8. Going Live / Ops (docs only)](#8-going-live--ops-docs-only)
 
 This is a (guided) walkthrough of a typical dev workflow with [allaboutapps/go-starter](https://github.com/allaboutapps/go-starter).
 
@@ -385,7 +386,70 @@ func (g GenericPayload) Copy() GenericPayload {
     * [`/internal/api/handlers/common/get_healthy.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_healthy.go) GET /-/healthy
     * [`/internal/api/handlers/common/get_ready.go`](https://github.com/majodev/go-beer-punk-proxy/blob/dev/internal/api/handlers/common/get_ready.go) GET /-/ready
 
-## 7. Going Live / Ops (docs only)
+## 7. Preemptive scheduling
+
+Here is a very naive endpoint that sums up a received count e.g.:
+```
+1: 1=1
+2: 1+2=3
+3: 1+2+3=6
+```
+
+```go
+// /internal/api/handlers/common/get_sum.go
+package common
+
+import (
+	"fmt"
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	"github.com/majodev/go-beer-punk-proxy/internal/api"
+)
+
+func GetSumRoute(s *api.Server) *echo.Route {
+	return s.Router.Management.GET("/sum/:count", getSumHandler(s))
+}
+
+func getSumHandler(s *api.Server) echo.HandlerFunc {
+	return func(c echo.Context) error {
+
+		var cnt int64 = 1
+
+		if err := echo.PathParamsBinder(c).Int64("count", &cnt).BindError(); err != nil {
+			return c.String(400, "Please provide a integer.")
+		}
+
+		if cnt == 0 {
+			return c.String(400, "Count cannot be 0")
+		}
+
+		var sum int64 = 1
+
+		fmt.Printf("Received: %v: %v", cnt, &cnt)
+
+		var i int64 = 1
+		for ; i != cnt; i++ {
+			sum += (i + 1)
+			fmt.Println(sum)
+		}
+
+		return c.String(http.StatusOK, fmt.Sprintf("%v", sum))
+	}
+}
+```
+
+**Showcase:**
+* Try to add testcases (0 and for positive numbers) for this piece of code without fixing anything yet
+* Inspect how this piece of code does perform while running with `app server` (e.g. `http://localhost:8080/-/sum/21?mgmt-secret=mgmtpass`).
+  * What happens to others users, if we have a malicious user who is requesting the sum of `-1`?
+* Whats preemptive scheduling (see [Cooperative vs. Preemptive: a quest to maximize concurrency power](https://medium.com/traveloka-engineering/cooperative-vs-preemptive-a-quest-to-maximize-concurrency-power-3b10c5a920fe) and [Go: Asynchronous Preemption](https://medium.com/a-journey-with-go/go-asynchronous-preemption-b5194227371c).
+* In which ways does that differ to async programming in other languages (which mostly use cooperative scheduling of their async work)?
+* **Completion criteria**: 
+  * After investigating how this works, try to fix it (int64 boundaries?).
+  * Also visit [FAQ: I need to (remotely) pprof my running service!](https://github.com/allaboutapps/go-starter/wiki/FAQ#i-need-to-remotely-pprof-my-running-service)
+
+## 8. Going Live / Ops (docs only)
 
 This is typically a guided tour into our CI and Kubernetes architecture at all about apps, so I'm afraid, we can only provide some docs here.
 
