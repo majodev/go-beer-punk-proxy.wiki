@@ -33,6 +33,8 @@ Additionally the completed service is available at [beer-workshop-dev.allaboutap
 
 > Running on Windows? WSL2 setup done? No, then head to [FAQ: WSL2 (Windows only)](https://github.com/allaboutapps/go-starter/wiki/FAQ#wsl2-windows-only).
 
+**[🍻🍻🍻 -> Create a new GitHub repo from the go-starter template project <- 🍻🍻🍻](https://github.com/allaboutapps/go-starter/generate)**.  
+
 ```bash
 # Windows WSL 2 specific:
 # ensure you are at ~ (not in /mnt/c) in your WSL2 environment
@@ -41,17 +43,13 @@ Additionally the completed service is available at [beer-workshop-dev.allaboutap
 
 # ---
 
-# See https://github.com/allaboutapps/go-starter#quickstart
-# Let's setup a brand new go-starter project!
-git clone https://github.com/allaboutapps/go-starter.git go-beer-punk-proxy
+# Also see https://github.com/allaboutapps/go-starter#quickstart
+git clone <your-project-repo> go-beer-punk-proxy
 
 cd go-beer-punk-proxy
 
-# Throw away the original remote, feel free to also add your GitHub remote then
-git remote -v
-git remote rm origin
-
-code . # (however, please don't attach to your devcontainer yet however - it's easier to see any Docker related errors directly in your terminal)
+# (optional, if you want to easily merge changes later from the upstream go-starter project)
+make git-merge-go-starter
 
 ./docker-helper.sh --up
 
@@ -63,6 +61,8 @@ make set-module-name
 
 # Fully initialize the project, build it, test it.
 make all
+
+code . # Start VSCode
 ```
 
 You may now attach to the devContainer through VSCode. See this guide: [FAQ: How does our VSCode setup work?](https://github.com/allaboutapps/go-starter/wiki/FAQ#how-does-our-vscode-setup-work)
